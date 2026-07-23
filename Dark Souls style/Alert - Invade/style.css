@@ -1,0 +1,375 @@
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&display=swap");
+
+:root {
+  --duration: 6000ms;
+  --banner-width: min(1110px, 96vw);
+  --banner-height: clamp(64px, 7.6vh, 90px);
+  --text-color: rgba(238, 235, 226, 0.98);
+  --gold-soft: rgba(172, 153, 115, 0.45);
+  --gold-main: rgba(132, 120, 95, 0.72);
+  --gold-bright: rgba(195, 176, 132, 0.32);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+body {
+  pointer-events: none;
+  font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+}
+
+.invasion-alert {
+  position: fixed;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.invasion-alert.is-active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.banner-wrap {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--banner-width);
+  height: calc(var(--banner-height) + 22px);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+}
+
+.invasion-alert.is-active .banner-wrap {
+  animation: wrapReveal var(--duration) cubic-bezier(.18, .82, .18, 1) both;
+}
+
+.banner-shadow {
+  position: absolute;
+  inset: -22px -38px;
+  background:
+    radial-gradient(ellipse at center,
+      rgba(0, 0, 0, 0.55) 0%,
+      rgba(0, 0, 0, 0.34) 32%,
+      rgba(0, 0, 0, 0) 78%);
+  filter: blur(10px);
+  opacity: 0;
+}
+
+.invasion-alert.is-active .banner-shadow {
+  animation: shadowPulse var(--duration) ease-in-out both;
+}
+
+.banner {
+  position: relative;
+  width: 100%;
+  height: var(--banner-height);
+  overflow: hidden;
+  background:
+    linear-gradient(180deg,
+      rgba(15, 15, 15, 0.84) 0%,
+      rgba(7, 7, 7, 0.96) 16%,
+      rgba(3, 3, 3, 0.98) 50%,
+      rgba(7, 7, 7, 0.96) 84%,
+      rgba(15, 15, 15, 0.84) 100%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.02) inset,
+    0 10px 24px rgba(0, 0, 0, 0.50),
+    0 0 24px rgba(0, 0, 0, 0.46);
+}
+
+.banner::before,
+.banner::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 14%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.banner::before {
+  left: 0;
+  background:
+    linear-gradient(90deg,
+      rgba(0, 0, 0, 0.94) 0%,
+      rgba(0, 0, 0, 0.62) 28%,
+      rgba(0, 0, 0, 0.16) 62%,
+      rgba(0, 0, 0, 0) 100%);
+}
+
+.banner::after {
+  right: 0;
+  background:
+    linear-gradient(270deg,
+      rgba(0, 0, 0, 0.94) 0%,
+      rgba(0, 0, 0, 0.62) 28%,
+      rgba(0, 0, 0, 0.16) 62%,
+      rgba(0, 0, 0, 0) 100%);
+}
+
+.banner-top-ornament,
+.banner-bottom-ornament {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 7px;
+  z-index: 2;
+}
+
+.banner-top-ornament {
+  top: 0;
+  background:
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.03),
+      rgba(255, 255, 255, 0) 100%);
+}
+
+.banner-bottom-ornament {
+  bottom: 0;
+  background:
+    linear-gradient(0deg,
+      rgba(255, 255, 255, 0.03),
+      rgba(255, 255, 255, 0) 100%);
+}
+
+.banner-top-ornament::before,
+.banner-top-ornament::after,
+.banner-bottom-ornament::before,
+.banner-bottom-ornament::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 26px);
+  pointer-events: none;
+}
+
+.banner-top-ornament::before {
+  top: 0;
+  height: 1px;
+  background:
+    linear-gradient(90deg,
+      rgba(0, 0, 0, 0),
+      var(--gold-soft) 8%,
+      var(--gold-main) 17%,
+      var(--gold-bright) 50%,
+      var(--gold-main) 83%,
+      var(--gold-soft) 92%,
+      rgba(0, 0, 0, 0));
+  opacity: 0.78;
+}
+
+.banner-top-ornament::after {
+  top: 2px;
+  height: 1px;
+  background:
+    linear-gradient(90deg,
+      rgba(0, 0, 0, 0),
+      rgba(255, 255, 255, 0.02) 10%,
+      rgba(255, 255, 255, 0.08) 50%,
+      rgba(255, 255, 255, 0.02) 90%,
+      rgba(0, 0, 0, 0));
+  opacity: 0.4;
+}
+
+.banner-bottom-ornament::before {
+  bottom: 0;
+  height: 1px;
+  background:
+    linear-gradient(90deg,
+      rgba(0, 0, 0, 0),
+      var(--gold-soft) 8%,
+      var(--gold-main) 17%,
+      var(--gold-bright) 50%,
+      var(--gold-main) 83%,
+      var(--gold-soft) 92%,
+      rgba(0, 0, 0, 0));
+  opacity: 0.78;
+}
+
+.banner-bottom-ornament::after {
+  bottom: 2px;
+  height: 1px;
+  background:
+    linear-gradient(90deg,
+      rgba(0, 0, 0, 0),
+      rgba(255, 255, 255, 0.02) 10%,
+      rgba(255, 255, 255, 0.07) 50%,
+      rgba(255, 255, 255, 0.02) 90%,
+      rgba(0, 0, 0, 0));
+  opacity: 0.36;
+}
+
+.banner-side {
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  width: 52px;
+  z-index: 2;
+  opacity: 0.6;
+}
+
+.banner-side-left {
+  left: 0;
+  background:
+    linear-gradient(90deg,
+      rgba(255, 255, 255, 0.025),
+      rgba(255, 255, 255, 0) 36%),
+    linear-gradient(90deg,
+      rgba(173, 152, 118, 0.28),
+      rgba(173, 152, 118, 0.12) 8%,
+      rgba(0, 0, 0, 0) 60%);
+}
+
+.banner-side-right {
+  right: 0;
+  background:
+    linear-gradient(270deg,
+      rgba(255, 255, 255, 0.025),
+      rgba(255, 255, 255, 0) 36%),
+    linear-gradient(270deg,
+      rgba(173, 152, 118, 0.28),
+      rgba(173, 152, 118, 0.12) 8%,
+      rgba(0, 0, 0, 0) 60%);
+}
+
+.banner-inner {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  padding: 0 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.banner-text {
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  color: var(--text-color);
+  font-size: clamp(30px, 2.45vw, 42px);
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: 0.005em;
+  text-shadow:
+    0 2px 1px rgba(0, 0, 0, 1),
+    0 0 10px rgba(0, 0, 0, 0.92),
+    0 0 18px rgba(0, 0, 0, 0.48);
+  opacity: 0;
+  transform: translateY(2px);
+}
+
+.banner-text.is-long {
+  font-size: clamp(24px, 2vw, 34px);
+}
+
+.invasion-alert.is-active .banner-text {
+  animation: textReveal var(--duration) ease-out both;
+}
+
+@keyframes wrapReveal {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scaleX(0.965) scaleY(0.94);
+    filter: blur(6px);
+  }
+
+  10% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scaleX(1.01) scaleY(1.01);
+    filter: blur(0);
+  }
+
+  16% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scaleX(1) scaleY(1);
+  }
+
+  83% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scaleX(1) scaleY(1);
+    filter: blur(0);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scaleX(1.005) scaleY(0.99);
+    filter: blur(1px);
+  }
+}
+
+@keyframes shadowPulse {
+  0% {
+    opacity: 0;
+  }
+
+  10% {
+    opacity: 1;
+  }
+
+  40% {
+    opacity: 0.66;
+  }
+
+  83% {
+    opacity: 0.74;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes textReveal {
+
+  0%,
+  10% {
+    opacity: 0;
+    transform: translateY(4px);
+    filter: blur(3px);
+  }
+
+  18% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+
+  83% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-2px);
+    filter: blur(1px);
+  }
+}
+
+@media (max-width: 900px) {
+  .banner-inner {
+    padding: 0 28px;
+  }
+
+  .banner-side {
+    width: 32px;
+  }
+}

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Cendres procédurales</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: transparent;
+      }
+
+      body {
+        pointer-events: none;
+      }
+
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        background: transparent;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="ashCanvas"></canvas>
+
+    <script>
+      const canvas = document.getElementById("ashCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const settings = {
+        ashCount: 150, // nombre de cendres
+        emberCount: 150, // rares braises
+        minSize: 3.0,
+        maxSize: 5.0,
+        minSpeed: 18, // vitesse verticale min
+        maxSpeed: 42, // vitesse verticale max
+        driftStrength: 50, // dérive horizontale
+        wobbleStrength: 180, // oscillation latérale
+        spawnTopPadding: 0, // marge d'apparition au-dessus
+        visibleHeightRatio: 0.78, // les particules se dissipent après cette hauteur
+        ashOpacityMin: 0.8,
+        ashOpacityMax: 0.9,
+        emberOpacityMin: 0.8,
+        emberOpacityMax: 0.9,
+        windBase: 4.5, // vent horizontal général
+        backgroundFade: false, // false = fond transparent
+      };
+
+      let width = 0;
+      let height = 0;
+      let dpr = Math.max(1, window.devicePixelRatio || 1);
+      let particles = [];
+      let lastTime = performance.now();
+      let globalTime = 0;
+
+      function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+
+        dpr = Math.max(1, window.devicePixelRatio || 1);
+
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function rand(min, max) {
+        return Math.random() * (max - min) + min;
+      }
+
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function clamp(v, min, max) {
+        return Math.max(min, Math.min(max, v));
+      }
+
+      function createParticle(type = "ash") {
+        const depth = rand(0.4, 1.0); // profondeur : plus petit = plus lointain
+
+        const p = {
+          type,
+          depth,
+          x: rand(-30, width + 30),
+          y: rand(-settings.spawnTopPadding - 120, -10),
+          baseX: 0,
+          size:
+            type === "ash"
+              ? rand(settings.minSize, settings.maxSize) * depth
+              : rand(1.5, 3.5) * depth,
+          vy:
+            type === "ash"
+              ? rand(settings.minSpeed, settings.maxSpeed) *
+                (0.65 + depth * 0.85)
+              : rand(settings.minSpeed * 0.9, settings.maxSpeed * 0.9) *
+                (0.7 + depth),
+          vx: rand(-6, 6) * depth,
+          alpha:
+            type === "ash"
+              ? rand(settings.ashOpacityMin, settings.ashOpacityMax) *
+                (0.75 + depth * 0.45)
+              : rand(settings.emberOpacityMin, settings.emberOpacityMax),
+          rotation: rand(0, Math.PI * 2),
+          spin: rand(-1.2, 1.2),
+          wobbleOffset: rand(0, Math.PI * 2),
+          wobbleSpeed: rand(0.3, 1.4),
+          wobbleAmount: rand(3, settings.wobbleStrength) * depth,
+          life: rand(0.5, 1.0),
+          fadeSeed: rand(0, 1000),
+          emberPulse: rand(0, Math.PI * 2),
+        };
+
+        p.baseX = p.x;
+        return p;
+      }
+
+      function resetParticle(p) {
+        const type = p.type;
+        const np = createParticle(type);
+        Object.assign(p, np);
+      }
+
+      function initParticles() {
+        particles = [];
+
+        for (let i = 0; i < settings.ashCount; i++) {
+          particles.push(createParticle("ash"));
+        }
+
+        for (let i = 0; i < settings.emberCount; i++) {
+          particles.push(createParticle("ember"));
+        }
+      }
+
+      function drawAshParticle(p) {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rotation);
+
+        // petite forme irrégulière, plus vivante qu’un simple rond
+        const a = p.alpha;
+
+        ctx.fillStyle = `rgba(215, 215, 210, ${a})`;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.size, p.size * rand(0.55, 1.1), 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // léger flou secondaire pour donner une impression de poussière
+        ctx.fillStyle = `rgba(255, 255, 255, ${a * 0.18})`;
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size * 1.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawEmberParticle(p, t) {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+
+        const pulse = 0.65 + Math.sin(t * 2.1 + p.emberPulse) * 0.2;
+        const alpha = p.alpha * pulse;
+
+        // halo
+        const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, p.size * 4);
+        glow.addColorStop(0, `rgba(255, 180, 80, ${alpha * 0.9})`);
+        glow.addColorStop(0.4, `rgba(255, 110, 30, ${alpha * 0.35})`);
+        glow.addColorStop(1, `rgba(255, 80, 20, 0)`);
+
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size * 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // noyau
+        ctx.fillStyle = `rgba(255, 190, 120, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function updateAndDraw(dt) {
+        if (settings.backgroundFade) {
+          ctx.fillStyle = "rgba(0,0,0,0.05)";
+          ctx.fillRect(0, 0, width, height);
+        } else {
+          ctx.clearRect(0, 0, width, height);
+        }
+
+        const t = globalTime;
+        const fadeHeight = height * settings.visibleHeightRatio;
+
+        // vent global qui varie lentement
+        const wind =
+          settings.windBase + Math.sin(t * 0.12) * 4 + Math.cos(t * 0.07) * 2;
+
+        for (const p of particles) {
+          p.life -= dt * 0.02;
+
+          const wobble =
+            Math.sin(t * p.wobbleSpeed + p.wobbleOffset) * p.wobbleAmount;
+          const typeMultiplier = p.type === "ember" ? 1.25 : 1.0;
+
+          p.y += p.vy * dt;
+          p.x += (p.vx + wind * 0.18 * p.depth) * dt;
+          p.x += wobble * dt * 0.18 * typeMultiplier;
+          p.rotation += p.spin * dt * 0.6;
+
+          // légère remontée/instabilité des braises
+          if (p.type === "ember") {
+            p.y += Math.sin(t * 2.4 + p.fadeSeed) * 3.2 * dt;
+            p.x += Math.cos(t * 1.8 + p.fadeSeed) * 1.8 * dt;
+          }
+
+          // fade vertical : plus visible en haut, se dissipe en descendant
+          const verticalFade = 1 - clamp((p.y - 0) / fadeHeight, 0, 1);
+          const topEase = clamp((p.y + settings.spawnTopPadding) / 40, 0, 1);
+          const visibility = verticalFade * topEase;
+
+          const originalAlpha = p.alpha;
+          p.alpha = originalAlpha * visibility;
+
+          if (p.alpha > 0.003) {
+            if (p.type === "ash") {
+              drawAshParticle(p);
+            } else {
+              drawEmberParticle(p, t);
+            }
+          }
+
+          p.alpha = originalAlpha;
+
+          const outLeft = p.x < -80;
+          const outRight = p.x > width + 80;
+          const outBottom = p.y > height + 40;
+          const dead = p.life <= 0;
+
+          if (outLeft || outRight || outBottom || dead) {
+            resetParticle(p);
+          }
+        }
+      }
+
+      function animate(now) {
+        const dt = Math.min((now - lastTime) / 1000, 0.033);
+        lastTime = now;
+        globalTime += dt;
+
+        updateAndDraw(dt);
+        requestAnimationFrame(animate);
+      }
+
+      window.addEventListener("resize", () => {
+        resize();
+      });
+
+      resize();
+      initParticles();
+      requestAnimationFrame(animate);
+    </script>
+  </body>
+</html>

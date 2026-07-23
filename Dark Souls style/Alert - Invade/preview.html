@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aperçu — Alerte follow envahissement avec son</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    body {
+      background:
+        radial-gradient(circle at 50% 44%, rgba(72, 60, 36, 0.18), rgba(0,0,0,0) 26%),
+        linear-gradient(180deg, #21190f 0%, #120f0a 45%, #060606 100%);
+    }
+
+    .preview-controls {
+      position: fixed;
+      z-index: 50;
+      top: 20px;
+      left: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      pointer-events: auto;
+      font-family: Arial, sans-serif;
+    }
+
+    .preview-controls input,
+    .preview-controls button {
+      border: 1px solid #79694f;
+      background: rgba(12, 10, 8, 0.96);
+      color: #eee2ce;
+      padding: 10px 13px;
+    }
+
+    .preview-controls button {
+      cursor: pointer;
+    }
+
+    .preview-note {
+      position: fixed;
+      z-index: 50;
+      left: 20px;
+      top: 70px;
+      max-width: 550px;
+      color: rgba(235, 226, 209, 0.75);
+      font: 14px/1.4 Arial, sans-serif;
+      pointer-events: none;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="preview-controls">
+    <input id="preview-name" value="Jeanivre" maxlength="40">
+
+    <button
+      type="button"
+      onclick="testInvasionFollow(document.getElementById('preview-name').value)"
+    >
+      Tester le follow et le son
+    </button>
+  </div>
+
+  <div class="preview-note">
+    Pour entendre le son en aperçu local, place
+    <strong>follow-sound.mp3</strong> dans le même dossier que cette page.
+  </div>
+
+  <div id="invasion-alert" class="invasion-alert" aria-hidden="true">
+    <div class="banner-wrap">
+      <div class="banner-shadow"></div>
+
+      <div class="banner">
+        <div class="banner-top-ornament"></div>
+        <div class="banner-bottom-ornament"></div>
+        <div class="banner-side banner-side-left"></div>
+        <div class="banner-side banner-side-right"></div>
+
+        <div class="banner-inner">
+          <div id="banner-text" class="banner-text">
+            L'esprit sombre Jeanivre vous a envahi !
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <audio id="follow-sound" preload="auto"></audio>
+  <script src="widget.js"></script>
+</body>
+</html>
